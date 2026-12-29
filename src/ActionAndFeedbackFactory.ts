@@ -330,6 +330,7 @@ export class ActionAndFeedbackFactory {
 				if (!this.ms.isConnected()) {
 					return false
 				}
+				this.feedbackHandler.syncFeedbackPath(feedback.id, path)
 				const value = this.feedbackHandler.getValue(path)
 				if (typeof value === 'boolean') return value
 				if (typeof value === 'number') return value > 0.5
@@ -350,7 +351,7 @@ export class ActionAndFeedbackFactory {
 					return
 				}
 				this.logger.debug('Unsubscribe fbk: ' + path)
-				this.feedbackHandler.removeFeedback(feedback.id, path)
+				this.feedbackHandler.removeFeedback(feedback.id)
 			},
 		} as CompanionFeedbackDefinition
 		decorator.finalize(feedback)

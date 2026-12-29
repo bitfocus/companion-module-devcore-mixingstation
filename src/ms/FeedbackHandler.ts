@@ -27,19 +27,29 @@ export class FeedbackHandler {
 	}
 
 	mapFeedback(id: string, path: string): void {
-		if (this.feedbackMap[id]) {
+		const existing = this.feedbackMap[id]
+		if (existing?.path === path) {
 			// Might get called multiple times during app initialization
 			this.logger.debug('Feedback ' + id + ' already subscribed')
 			return
 		}
-		this.feedbackMap[id] = { path: path }
 
+		if (existing) {
+			this.unsubscribeValue(existing.path)
+		}
+		this.feedbackMap[id] = { path: path }
 		this.subscribeValue(path)
 	}
 
-	removeFeedback(id: string, path: string): void {
+	syncFeedbackPath(id: string, path: string): void {
+		if (this.feedbackMap[id]?.path === path) return
+		this.mapFeedback(id, path)
+	}
+
+	removeFeedback(id: string): void {
+		const existing = this.feedbackMap[id]
+		this.unsubscribeValue(existing.path)
 		delete this.feedbackMap[id]
-		this.unsubscribeValue(path)
 	}
 
 	mapAction(id: string, path: string): void {
